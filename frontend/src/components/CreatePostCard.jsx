@@ -10,14 +10,19 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import CloseIcon from '@mui/icons-material/Close';
+import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
+import SendIcon from '@mui/icons-material/Send';
 import api from '../api/client';
-import SparkleButton from './SparkleButton';
 
 const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
 
-export default function CreatePostCard({ onPostCreated, onClose }) {
+export default function CreatePostCard({
+  onPostCreated,
+  inputRef,
+  tab = 'all',
+  onTabChange,
+}) {
   const [text, setText] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -65,7 +70,6 @@ export default function CreatePostCard({ onPostCreated, onClose }) {
       onPostCreated(data.post);
       setText('');
       clearImage();
-      onClose?.();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create post');
     } finally {
@@ -83,12 +87,63 @@ export default function CreatePostCard({ onPostCreated, onClose }) {
       }}
     >
       <CardContent>
-        <Typography variant="h6" fontWeight={700} gutterBottom>
-          Create Post
-        </Typography>
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+          spacing={1}
+          sx={{ mb: 1.5 }}
+        >
+          <Typography variant="subtitle1" fontWeight={700}>
+            Create Post
+          </Typography>
+
+          {onTabChange && (
+            <Stack
+              direction="row"
+              spacing={0.5}
+              sx={{
+                p: 0.4,
+                borderRadius: 999,
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.default',
+              }}
+            >
+              {[
+                { id: 'all', label: 'All Posts' },
+                { id: 'mine', label: 'My Posts' },
+              ].map((item) => {
+                const active = tab === item.id;
+                return (
+                  <Button
+                    key={item.id}
+                    size="small"
+                    onClick={() => onTabChange(item.id)}
+                    sx={{
+                      minHeight: 34,
+                      px: 1.5,
+                      borderRadius: 999,
+                      textTransform: 'none',
+                      fontSize: '0.78rem',
+                      fontWeight: 600,
+                      color: active ? 'text.primary' : 'text.secondary',
+                      bgcolor: active ? 'rgba(25, 118, 255, 0.22)' : 'transparent',
+                      border: active ? '1px solid' : '1px solid transparent',
+                      borderColor: active ? 'primary.main' : 'transparent',
+                    }}
+                  >
+                    {item.label}
+                  </Button>
+                );
+              })}
+            </Stack>
+          )}
+        </Stack>
 
         <Box component="form" onSubmit={handleSubmit}>
           <TextField
+            inputRef={inputRef}
             fullWidth
             multiline
             minRows={2}
@@ -126,9 +181,9 @@ export default function CreatePostCard({ onPostCreated, onClose }) {
                   position: 'absolute',
                   top: 8,
                   right: 8,
-                  bgcolor: 'rgba(0,0,0,0.6)',
+                  bgcolor: 'rgba(0,0,0,0.65)',
                   color: '#fff',
-                  '&:hover': { bgcolor: 'rgba(0,0,0,0.8)' },
+                  '&:hover': { bgcolor: 'rgba(0,0,0,0.85)' },
                 }}
               >
                 <CloseIcon fontSize="small" />
@@ -156,26 +211,39 @@ export default function CreatePostCard({ onPostCreated, onClose }) {
                 hidden
                 onChange={handleFileChange}
               />
-              <Button
-                size="small"
-                variant="outlined"
-                startIcon={<AddPhotoAlternateIcon />}
+              <IconButton
+                color="primary"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={submitting}
+                aria-label="Add photo (max 1 MB)"
               >
-                {imageFile ? 'Change Photo' : 'Add Photo (max 1 MB)'}
-              </Button>
+                <PhotoCameraOutlinedIcon />
+              </IconButton>
               <Typography variant="caption" color="text.secondary">
-                {text.length}/2000
+                {imageFile ? imageFile.name : `${text.length}/2000`}
               </Typography>
             </Stack>
 
-            <SparkleButton
+            <Button
               type="submit"
-              idleLabel="Post"
-              activeLabel="Posting..."
-              active={submitting}
-            />
+              variant="outlined"
+              endIcon={<SendIcon fontSize="small" />}
+              disabled={submitting}
+              sx={{
+                borderRadius: 999,
+                px: 2.5,
+                textTransform: 'none',
+                fontWeight: 600,
+                color: 'text.primary',
+                borderColor: 'divider',
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  bgcolor: 'rgba(25, 118, 255, 0.14)',
+                },
+              }}
+            >
+              {submitting ? 'Posting...' : 'Post'}
+            </Button>
           </Stack>
         </Box>
       </CardContent>

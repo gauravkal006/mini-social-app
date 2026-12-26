@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  Avatar,
   Box,
   Button,
   Card,
   CardContent,
   Container,
+  IconButton,
   Paper,
   Skeleton,
   Stack,
@@ -14,19 +14,18 @@ import {
   Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import CreatePostCard from '../components/CreatePostCard';
 import PostCard from '../components/PostCard';
 
 const PAGE_LIMIT = 5;
 
-export default function FeedPage({ latestCreatedPost }) {
+export default function FeedPage({ postInputRef, focusTick }) {
   const { user } = useAuth();
-  const location = useLocation();
   const searchInputRef = useRef(null);
   const [posts, setPosts] = useState([]);
-  const [discoverUsers, setDiscoverUsers] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -76,26 +75,14 @@ export default function FeedPage({ latestCreatedPost }) {
   }, [fetchPosts, tab]);
 
   useEffect(() => {
-    api
-      .get('/users')
-      .then(({ data }) => setDiscoverUsers(data.users || []))
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (latestCreatedPost) {
-      setPosts((prev) => {
-        if (prev.some((p) => p._id === latestCreatedPost._id)) return prev;
-        return [latestCreatedPost, ...prev];
-      });
+    if (focusTick > 0) {
+      postInputRef?.current?.focus();
     }
-  }, [latestCreatedPost]);
+  }, [focusTick, postInputRef]);
 
-  useEffect(() => {
-    if (location.search.includes('search=1')) {
-      searchInputRef.current?.focus();
-    }
-  }, [location.search]);
+  const handlePostCreated = (newPost) => {
+    setPosts((prev) => [newPost, ...prev]);
+  };
 
   const handlePostUpdated = (updatedPost) => {
     setPosts((prev) =>
@@ -129,8 +116,8 @@ export default function FeedPage({ latestCreatedPost }) {
         : basePosts;
 
   return (
-    <Container maxWidth="sm" sx={{ py: 3 }}>
-      <Stack spacing={2.5}>
+    <Container maxWidth="sm" sx={{ py: 2.5 }}>
+      <Stack spacing={2}>
         <Stack direction="row" spacing={1} alignItems="center">
           <TextField
             inputRef={searchInputRef}
@@ -146,7 +133,9 @@ export default function FeedPage({ latestCreatedPost }) {
               },
             }}
           />
-          <Box
+          <IconButton
+            aria-label="Search"
+            onClick={() => searchInputRef.current?.focus()}
             sx={{
               width: 44,
               height: 44,
@@ -154,76 +143,21 @@ export default function FeedPage({ latestCreatedPost }) {
               border: '1px solid',
               borderColor: 'primary.main',
               color: 'primary.main',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
               flexShrink: 0,
             }}
           >
             <SearchIcon fontSize="small" />
-          </Box>
+          </IconButton>
         </Stack>
 
-        {discoverUsers.length > 0 && (
-          <Paper
-            elevation={0}
-            sx={{
-              p: 1.5,
-              borderRadius: 3,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflowX: 'auto',
-            }}
-          >
-            <Stack direction="row" spacing={2}>
-              {discoverUsers.map((person) => (
-                <Stack
-                  key={person._id || person.username}
-                  component={RouterLink}
-                  to={`/profile/${person.username}`}
-                  alignItems="center"
-                  spacing={0.5}
-                  sx={{
-                    textDecoration: 'none',
-                    color: 'inherit',
-                    minWidth: 64,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      p: 0.3,
-                      borderRadius: '50%',
-                      background:
-                        'linear-gradient(135deg, #6C47FF 0%, #EC4899 100%)',
-                    }}
-                  >
-                    <Avatar
-                      sx={{
-                        width: 46,
-                        height: 46,
-                        bgcolor: 'background.paper',
-                        color: 'primary.main',
-                        fontWeight: 700,
-                        border: '2px solid #fff',
-                      }}
-                    >
-                      {person.username[0].toUpperCase()}
-                    </Avatar>
-                  </Box>
-                  <Typography
-                    variant="caption"
-                    noWrap
-                    sx={{ maxWidth: 64, fontWeight: 500 }}
-                  >
-                    @{person.username}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
-          </Paper>
-        )}
-
-        {!user && (
+        {user ? (
+          <CreatePostCard
+            inputRef={postInputRef}
+            onPostCreated={handlePostCreated}
+            tab={tab === 'mine' ? 'mine' : 'all'}
+            onTabChange={(next) => setTab(next)}
+          />
+        ) : (
           <Paper
             elevation={0}
             sx={{
@@ -235,7 +169,7 @@ export default function FeedPage({ latestCreatedPost }) {
             }}
           >
             <Typography variant="subtitle1" fontWeight={700}>
-              Join Connect Now
+              Join the Social Feed
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1.5 }}>
               Sign up or log in to post, follow creators, like, and comment.
@@ -245,14 +179,23 @@ export default function FeedPage({ latestCreatedPost }) {
               to="/auth"
               variant="contained"
               size="small"
-              sx={{ borderRadius: 999 }}
+              sx={{ borderRadius: 999, px: 3 }}
             >
-              Login / Create Account
+              Login / Sign Up
             </Button>
           </Paper>
         )}
 
-        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            overflowX: 'auto',
+            pb: 0.5,
+            '&::-webkit-scrollbar': { display: 'none' },
+            scrollbarWidth: 'none',
+          }}
+        >
           {[
             { id: 'all', label: 'All Posts' },
             ...(user ? [{ id: 'following', label: 'Following' }] : []),
@@ -270,18 +213,19 @@ export default function FeedPage({ latestCreatedPost }) {
                 sx={{
                   borderRadius: 999,
                   px: 2,
+                  flexShrink: 0,
                   textTransform: 'none',
                   fontWeight: 600,
-                  bgcolor: active ? 'rgba(108, 71, 255, 0.12)' : 'background.paper',
+                  bgcolor: active ? 'rgba(25, 118, 255, 0.16)' : 'background.paper',
                   borderColor: active ? 'primary.main' : 'divider',
-                  color: active ? 'primary.main' : 'text.secondary',
+                  color: active ? 'text.primary' : 'text.secondary',
                 }}
               >
                 {item.label}
               </Button>
             );
           })}
-        </Stack>
+        </Box>
 
         {error && <Alert severity="error">{error}</Alert>}
 
@@ -330,7 +274,7 @@ export default function FeedPage({ latestCreatedPost }) {
               {searchQuery.trim()
                 ? 'No matching posts found.'
                 : tab === 'following'
-                  ? 'Follow users above to see their posts here.'
+                  ? 'Follow users to see their posts here.'
                   : tab === 'mine'
                     ? 'You have not posted anything yet.'
                     : 'No posts yet. Be the first to post!'}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Container,
@@ -15,7 +16,6 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { useNavigate } from 'react-router-dom';
-import SparkleButton from '../components/SparkleButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthPage() {
@@ -60,26 +60,23 @@ export default function AuthPage() {
         sx={{
           position: 'relative',
           overflow: 'visible',
-          borderRadius: 4,
           border: '1px solid',
-          borderColor: 'divider',
-          boxShadow: '0 14px 36px rgba(108, 71, 255, 0.12)',
-          bgcolor: isSignupOpen ? 'primary.main' : 'background.paper',
-          color: isSignupOpen ? 'primary.contrastText' : 'text.primary',
-          transition: 'background-color 0.25s ease, color 0.25s ease',
+          borderColor: isSignupOpen ? 'primary.main' : 'divider',
+          borderRadius: 4,
+          bgcolor: 'background.paper',
+          transition: 'border-color 0.25s ease',
         }}
       >
         <Tooltip title={isSignupOpen ? 'Back to Login' : 'Create new account'}>
           <Fab
             size="medium"
-            color={isSignupOpen ? 'default' : 'primary'}
+            color="primary"
             onClick={toggleMode}
             aria-label={isSignupOpen ? 'Close sign up' : 'Open sign up'}
             sx={{
               position: 'absolute',
               top: -20,
               right: 20,
-              boxShadow: '0 8px 20px rgba(108, 71, 255, 0.35)',
             }}
           >
             {isSignupOpen ? <CloseIcon /> : <AddIcon />}
@@ -87,31 +84,13 @@ export default function AuthPage() {
         </Tooltip>
 
         <CardContent sx={{ p: 3.5 }}>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
-            <Box
-              component="img"
-              src="/logo-icon.png"
-              alt="Connect Now"
-              sx={{ width: 34, height: 34, borderRadius: 2, display: 'block' }}
-            />
-            <Typography variant="subtitle2" fontWeight={700} sx={{ opacity: 0.9 }}>
-              Connect Now
-            </Typography>
-          </Stack>
-
           <Typography variant="h5" fontWeight={800} gutterBottom>
-            {isSignupOpen ? 'Sign up for free' : 'Log in to Connect Now'}
+            {isSignupOpen ? 'Sign up for free' : 'Welcome Back'}
           </Typography>
-          <Typography
-            variant="body2"
-            sx={{
-              mb: 3,
-              opacity: isSignupOpen ? 0.85 : 0.7,
-            }}
-          >
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             {isSignupOpen
               ? 'Create your account in seconds and join the feed.'
-              : 'Welcome back! Tap + anytime to create an account.'}
+              : 'Sign in to post, like, and comment. Tap + to sign up.'}
           </Typography>
 
           <Fade in key={isSignupOpen ? 'signup' : 'login'} timeout={220}>
@@ -125,10 +104,6 @@ export default function AuthPage() {
                     size="small"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    sx={{
-                      bgcolor: 'background.paper',
-                      borderRadius: 2,
-                    }}
                   />
                 )}
 
@@ -140,10 +115,6 @@ export default function AuthPage() {
                   size="small"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  sx={{
-                    bgcolor: 'background.paper',
-                    borderRadius: 2,
-                  }}
                 />
 
                 <TextField
@@ -155,30 +126,24 @@ export default function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   helperText={isSignupOpen ? 'Minimum 6 characters' : ''}
-                  FormHelperTextProps={{
-                    sx: {
-                      color: isSignupOpen ? 'rgba(255,255,255,0.85)' : 'text.secondary',
-                      bgcolor: isSignupOpen ? 'primary.main' : 'transparent',
-                      mx: 0,
-                      pt: 0.5,
-                    },
-                  }}
-                  sx={{
-                    bgcolor: 'background.paper',
-                    borderRadius: 2,
-                  }}
                 />
 
                 {error && <Alert severity="error">{error}</Alert>}
 
-                <SparkleButton
+                <Button
                   type="submit"
+                  variant="contained"
+                  size="large"
                   fullWidth
-                  tone={isSignupOpen ? 'light' : 'primary'}
-                  idleLabel={isSignupOpen ? 'Sign Up' : 'Sign In'}
-                  activeLabel={isSignupOpen ? 'Creating...' : 'Signing In...'}
-                  active={submitting}
-                />
+                  disabled={submitting}
+                  sx={{ borderRadius: 999, textTransform: 'none', fontWeight: 700 }}
+                >
+                  {submitting
+                    ? 'Please wait...'
+                    : isSignupOpen
+                      ? 'Sign Up'
+                      : 'Sign In'}
+                </Button>
               </Stack>
             </Box>
           </Fade>

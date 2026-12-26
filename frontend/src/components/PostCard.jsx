@@ -15,16 +15,18 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import SendIcon from '@mui/icons-material/Send';
+import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import { Link as RouterLink } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -49,6 +51,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
   const { user, updateUser } = useAuth();
   const [showComments, setShowComments] = useState(false);
   const [likesOpen, setLikesOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState(null);
   const [commentText, setCommentText] = useState('');
   const [liking, setLiking] = useState(false);
   const [commenting, setCommenting] = useState(false);
@@ -102,6 +105,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
   };
 
   const handleDelete = async () => {
+    setMenuAnchor(null);
     try {
       await api.delete(`/posts/${post._id}`);
       onPostDeleted?.(post._id);
@@ -139,7 +143,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/profile/${post.username}`;
     const shareData = {
-      title: `@${post.username} on Connect Now`,
+      title: `@${post.username}`,
       text: post.text || `Check out @${post.username}'s post`,
       url: shareUrl,
     };
@@ -158,7 +162,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Clipboard may be unavailable in insecure contexts
+      // Clipboard unavailable
     }
   };
 
@@ -172,42 +176,51 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
       }}
     >
       <CardContent sx={{ pb: 1.5 }}>
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
           <Stack
             component={RouterLink}
             to={`/profile/${post.username}`}
             direction="row"
             spacing={1.5}
             alignItems="center"
-            sx={{ textDecoration: 'none', color: 'inherit' }}
+            sx={{ textDecoration: 'none', color: 'inherit', minWidth: 0 }}
           >
-            <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
+            <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40, flexShrink: 0 }}>
               {post.username?.[0]?.toUpperCase() || 'U'}
             </Avatar>
-            <Box>
-              <Typography variant="subtitle2" fontWeight={700}>
-                @{post.username}
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="subtitle2" fontWeight={700} noWrap>
+                {post.username}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {formatTime(post.createdAt)}
+              <Typography variant="caption" color="text.secondary" display="block" noWrap>
+                @{post.username} · {formatTime(post.createdAt)}
               </Typography>
             </Box>
           </Stack>
 
           {isOwnPost ? (
-            <IconButton
-              size="small"
-              onClick={handleDelete}
-              aria-label="Delete post"
-              sx={{ color: 'text.secondary' }}
-            >
-              <DeleteOutlineIcon fontSize="small" />
-            </IconButton>
+            <>
+              <IconButton
+                size="small"
+                onClick={(e) => setMenuAnchor(e.currentTarget)}
+                aria-label="Post options"
+                sx={{ color: 'text.secondary' }}
+              >
+                <MoreVertIcon fontSize="small" />
+              </IconButton>
+              <Menu
+                anchorEl={menuAnchor}
+                open={Boolean(menuAnchor)}
+                onClose={() => setMenuAnchor(null)}
+              >
+                <MenuItem onClick={handleDelete}>Delete</MenuItem>
+              </Menu>
+            </>
           ) : (
             user && (
               <Button
                 size="small"
-                variant={isFollowing ? 'outlined' : 'contained'}
+                variant="outlined"
                 onClick={handleFollow}
                 disabled={followBusy}
                 sx={{
@@ -215,6 +228,9 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
                   px: 2,
                   textTransform: 'none',
                   fontWeight: 600,
+                  flexShrink: 0,
+                  borderColor: 'primary.main',
+                  color: isFollowing ? 'text.secondary' : 'primary.main',
                 }}
               >
                 {isFollowing ? 'Following' : 'Follow'}
@@ -290,10 +306,10 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
               borderRadius: 999,
               px: 1.25,
               minWidth: 0,
-              bgcolor: isLiked ? 'rgba(236, 72, 153, 0.1)' : 'transparent',
+              bgcolor: isLiked ? 'rgba(236, 72, 153, 0.12)' : 'transparent',
             }}
           >
-            {likes.length} {likes.length === 1 ? 'Like' : 'Likes'}
+            {likes.length}
           </Button>
 
           <Button
@@ -303,7 +319,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             onClick={() => setShowComments((prev) => !prev)}
             sx={{ borderRadius: 999, px: 1.25, minWidth: 0 }}
           >
-            {comments.length} {comments.length === 1 ? 'Comment' : 'Comments'}
+            {comments.length}
           </Button>
 
           <Button

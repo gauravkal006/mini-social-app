@@ -223,28 +223,18 @@ export default function ProfilePage() {
           >
             <CardContent sx={{ p: 3 }}>
               <Stack direction="row" spacing={2.5} alignItems="center">
-                <Box
+                <Avatar
                   sx={{
-                    p: 0.4,
-                    borderRadius: '50%',
-                    background:
-                      'linear-gradient(135deg, #6C47FF 0%, #EC4899 100%)',
+                    width: 68,
+                    height: 68,
+                    bgcolor: 'primary.main',
+                    color: '#fff',
+                    fontSize: 26,
+                    fontWeight: 800,
                   }}
                 >
-                  <Avatar
-                    sx={{
-                      width: 68,
-                      height: 68,
-                      bgcolor: 'background.paper',
-                      color: 'primary.main',
-                      fontSize: 26,
-                      fontWeight: 800,
-                      border: '3px solid #fff',
-                    }}
-                  >
-                    {profile.username[0].toUpperCase()}
-                  </Avatar>
-                </Box>
+                  {profile.username[0].toUpperCase()}
+                </Avatar>
 
                 <Box sx={{ flex: 1 }}>
                   <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">

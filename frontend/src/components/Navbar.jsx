@@ -1,18 +1,20 @@
 import {
   AppBar,
   Avatar,
-  Box,
   Button,
   Container,
+  IconButton,
   Stack,
   Toolbar,
   Typography,
 } from '@mui/material';
+import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
+import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-export default function Navbar() {
+export default function Navbar({ mode = 'dark', onToggleTheme }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -26,7 +28,7 @@ export default function Navbar() {
       position="sticky"
       elevation={0}
       sx={{
-        bgcolor: 'background.paper',
+        bgcolor: 'background.default',
         color: 'text.primary',
         borderBottom: '1px solid',
         borderColor: 'divider',
@@ -34,63 +36,70 @@ export default function Navbar() {
     >
       <Container maxWidth="sm">
         <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
-          <Stack
+          <Typography
             component={RouterLink}
             to="/"
-            direction="row"
-            spacing={1}
-            alignItems="center"
+            variant="h6"
+            fontWeight={800}
             sx={{ textDecoration: 'none', color: 'inherit' }}
           >
-            <Box
-              component="img"
-              src="/logo-full.png"
-              alt="Connect Now"
-              sx={{ height: 34, width: 'auto', display: 'block' }}
-            />
-          </Stack>
+            Social
+          </Typography>
 
-          {user ? (
-            <Stack direction="row" spacing={1.5} alignItems="center">
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Avatar
-                  sx={{
-                    width: 30,
-                    height: 30,
-                    bgcolor: 'primary.main',
-                    fontSize: 14,
-                  }}
-                >
-                  {user.username[0].toUpperCase()}
-                </Avatar>
-                <Typography
-                  variant="body2"
-                  fontWeight={600}
-                  sx={{ display: { xs: 'none', sm: 'block' } }}
-                >
-                  @{user.username}
-                </Typography>
-              </Stack>
-              <Button
-                size="small"
-                variant="outlined"
-                color="inherit"
-                startIcon={<LogoutIcon fontSize="small" />}
-                onClick={handleLogout}
-              >
-                Logout
-              </Button>
-            </Stack>
-          ) : (
-            <Button
-              component={RouterLink}
-              to="/auth"
-              variant="contained"
-              size="small"
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <IconButton
+              color="inherit"
+              onClick={onToggleTheme}
+              aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
-              Login / Sign Up
-            </Button>
-          )}
+              {mode === 'dark' ? (
+                <LightModeOutlinedIcon fontSize="small" />
+              ) : (
+                <DarkModeOutlinedIcon fontSize="small" />
+              )}
+            </IconButton>
+
+            {user ? (
+              <>
+                <IconButton
+                  component={RouterLink}
+                  to={`/profile/${user.username}`}
+                  aria-label="My profile"
+                  sx={{ p: 0.5 }}
+                >
+                  <Avatar
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      bgcolor: 'primary.main',
+                      fontSize: 15,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {user.username[0].toUpperCase()}
+                  </Avatar>
+                </IconButton>
+                <IconButton
+                  size="small"
+                  color="inherit"
+                  onClick={handleLogout}
+                  aria-label="Logout"
+                >
+                  <LogoutIcon fontSize="small" />
+                </IconButton>
+              </>
+            ) : (
+              <Button
+                component={RouterLink}
+                to="/auth"
+                variant="outlined"
+                size="small"
+                sx={{ borderRadius: 999, textTransform: 'none' }}
+              >
+                Login
+              </Button>
+            )}
+          </Stack>
         </Toolbar>
       </Container>
     </AppBar>
