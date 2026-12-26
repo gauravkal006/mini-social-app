@@ -137,10 +137,24 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
   };
 
   const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/profile/${post.username}`;
+    const shareData = {
+      title: `@${post.username} on Social`,
+      text: post.text || `Check out @${post.username}'s post`,
+      url: shareUrl,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+
     try {
-      await navigator.clipboard?.writeText(
-        `${post.username}: ${post.text || window.location.href}`
-      );
+      await navigator.clipboard?.writeText(shareUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -259,7 +273,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
 
         <Divider sx={{ my: 1.25 }} />
 
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
           <Button
             size="small"
             color={isLiked ? 'secondary' : 'inherit'}
@@ -274,7 +288,8 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             onClick={handleLike}
             sx={{
               borderRadius: 999,
-              px: 1.5,
+              px: 1.25,
+              minWidth: 0,
               bgcolor: isLiked ? 'rgba(236, 72, 153, 0.1)' : 'transparent',
             }}
           >
@@ -286,7 +301,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             color="inherit"
             startIcon={<ChatBubbleOutlineIcon fontSize="small" />}
             onClick={() => setShowComments((prev) => !prev)}
-            sx={{ borderRadius: 999, px: 1.5 }}
+            sx={{ borderRadius: 999, px: 1.25, minWidth: 0 }}
           >
             {comments.length} {comments.length === 1 ? 'Comment' : 'Comments'}
           </Button>
@@ -296,7 +311,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             color="inherit"
             startIcon={<ShareOutlinedIcon fontSize="small" />}
             onClick={handleShare}
-            sx={{ borderRadius: 999, px: 1.5 }}
+            sx={{ borderRadius: 999, px: 1.25, minWidth: 0 }}
           >
             {copied ? 'Copied' : 'Share'}
           </Button>

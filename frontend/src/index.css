@@ -1,3 +1,10 @@
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 @keyframes heartPop {
   0% {
     transform: scale(1);

@@ -1,27 +1,30 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Avatar,
   Box,
   Button,
-  CircularProgress,
+  Card,
+  CardContent,
   Container,
   Paper,
+  Skeleton,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import CreatePostCard from '../components/CreatePostCard';
 import PostCard from '../components/PostCard';
 
 const PAGE_LIMIT = 5;
 
-export default function FeedPage() {
+export default function FeedPage({ latestCreatedPost }) {
   const { user } = useAuth();
+  const location = useLocation();
+  const searchInputRef = useRef(null);
   const [posts, setPosts] = useState([]);
   const [discoverUsers, setDiscoverUsers] = useState([]);
   const [page, setPage] = useState(1);
@@ -79,9 +82,20 @@ export default function FeedPage() {
       .catch(() => {});
   }, []);
 
-  const handlePostCreated = (newPost) => {
-    setPosts((prev) => [newPost, ...prev]);
-  };
+  useEffect(() => {
+    if (latestCreatedPost) {
+      setPosts((prev) => {
+        if (prev.some((p) => p._id === latestCreatedPost._id)) return prev;
+        return [latestCreatedPost, ...prev];
+      });
+    }
+  }, [latestCreatedPost]);
+
+  useEffect(() => {
+    if (location.search.includes('search=1')) {
+      searchInputRef.current?.focus();
+    }
+  }, [location.search]);
 
   const handlePostUpdated = (updatedPost) => {
     setPosts((prev) =>
@@ -119,6 +133,7 @@ export default function FeedPage() {
       <Stack spacing={2.5}>
         <Stack direction="row" spacing={1} alignItems="center">
           <TextField
+            inputRef={searchInputRef}
             fullWidth
             size="small"
             placeholder="Search users, posts..."
@@ -133,8 +148,8 @@ export default function FeedPage() {
           />
           <Box
             sx={{
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               borderRadius: '50%',
               border: '1px solid',
               borderColor: 'primary.main',
@@ -208,9 +223,7 @@ export default function FeedPage() {
           </Paper>
         )}
 
-        {user ? (
-          <CreatePostCard onPostCreated={handlePostCreated} />
-        ) : (
+        {!user && (
           <Paper
             elevation={0}
             sx={{
@@ -273,9 +286,35 @@ export default function FeedPage() {
         {error && <Alert severity="error">{error}</Alert>}
 
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 5 }}>
-            <CircularProgress />
-          </Box>
+          <Stack spacing={2}>
+            {[1, 2, 3].map((item) => (
+              <Card
+                key={item}
+                elevation={0}
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  borderRadius: 3,
+                }}
+              >
+                <CardContent>
+                  <Stack direction="row" spacing={1.5} alignItems="center">
+                    <Skeleton variant="circular" width={40} height={40} />
+                    <Box sx={{ flex: 1 }}>
+                      <Skeleton variant="text" width="40%" height={20} />
+                      <Skeleton variant="text" width="25%" height={16} />
+                    </Box>
+                  </Stack>
+                  <Skeleton variant="text" sx={{ mt: 1.5 }} width="90%" />
+                  <Skeleton
+                    variant="rectangular"
+                    height={160}
+                    sx={{ mt: 1.5, borderRadius: 2 }}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </Stack>
         ) : filteredPosts.length === 0 ? (
           <Paper
             elevation={0}

@@ -17,7 +17,7 @@ import api from '../api/client';
 
 const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
 
-export default function CreatePostCard({ onPostCreated }) {
+export default function CreatePostCard({ onPostCreated, onClose }) {
   const [text, setText] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -65,6 +65,7 @@ export default function CreatePostCard({ onPostCreated }) {
       onPostCreated(data.post);
       setText('');
       clearImage();
+      onClose?.();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create post');
     } finally {

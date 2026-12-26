@@ -7,17 +7,23 @@ import {
   Card,
   CardContent,
   Chip,
-  CircularProgress,
   Container,
   FormControlLabel,
+  ImageList,
+  ImageListItem,
   Paper,
+  Skeleton,
   Stack,
   Switch,
+  Tab,
+  Tabs,
   TextField,
   Typography,
 } from '@mui/material';
+import GridOnIcon from '@mui/icons-material/GridOn';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import PublicIcon from '@mui/icons-material/Public';
+import ViewAgendaOutlinedIcon from '@mui/icons-material/ViewAgendaOutlined';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -41,6 +47,7 @@ export default function ProfilePage() {
   const [bioDraft, setBioDraft] = useState('');
   const [privateDraft, setPrivateDraft] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [viewMode, setViewMode] = useState('list');
   const [error, setError] = useState('');
 
   const loadProfileAndPosts = useCallback(async () => {
@@ -158,9 +165,37 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-        <CircularProgress />
-      </Box>
+      <Container maxWidth="sm" sx={{ py: 3 }}>
+        <Stack spacing={2.5}>
+          <Card
+            elevation={0}
+            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 4 }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Stack direction="row" spacing={2} alignItems="center">
+                <Skeleton variant="circular" width={68} height={68} />
+                <Box sx={{ flex: 1 }}>
+                  <Skeleton variant="text" width="50%" height={28} />
+                  <Skeleton variant="text" width="80%" height={22} />
+                </Box>
+              </Stack>
+            </CardContent>
+          </Card>
+          <Card
+            elevation={0}
+            sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3 }}
+          >
+            <CardContent>
+              <Skeleton variant="text" width="40%" />
+              <Skeleton
+                variant="rectangular"
+                height={140}
+                sx={{ mt: 1.5, borderRadius: 2 }}
+              />
+            </CardContent>
+          </Card>
+        </Stack>
+      </Container>
     );
   }
 
@@ -370,14 +405,80 @@ export default function ProfilePage() {
           </Paper>
         ) : (
           <Stack spacing={2}>
-            {posts.map((post) => (
-              <PostCard
-                key={post._id}
-                post={post}
-                onPostUpdated={handlePostUpdated}
-                onPostDeleted={handlePostDeleted}
+            <Tabs
+              value={viewMode}
+              onChange={(_, next) => setViewMode(next)}
+              variant="fullWidth"
+              sx={{
+                bgcolor: 'background.paper',
+                borderRadius: 3,
+                border: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Tab
+                value="list"
+                icon={<ViewAgendaOutlinedIcon fontSize="small" />}
+                iconPosition="start"
+                label="Feed"
               />
-            ))}
+              <Tab
+                value="grid"
+                icon={<GridOnIcon fontSize="small" />}
+                iconPosition="start"
+                label="Photos"
+              />
+            </Tabs>
+
+            {viewMode === 'grid' ? (
+              posts.filter((p) => p.imageUrl).length === 0 ? (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 4,
+                    textAlign: 'center',
+                    borderRadius: 4,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
+                >
+                  <Typography variant="body2" color="text.secondary">
+                    No photo posts yet.
+                  </Typography>
+                </Paper>
+              ) : (
+                <ImageList cols={3} gap={6}>
+                  {posts
+                    .filter((p) => p.imageUrl)
+                    .map((post) => (
+                      <ImageListItem key={post._id}>
+                        <Box
+                          component="img"
+                          src={post.imageUrl}
+                          alt={`Post by ${post.username}`}
+                          onClick={() => setViewMode('list')}
+                          sx={{
+                            width: '100%',
+                            aspectRatio: '1 / 1',
+                            objectFit: 'cover',
+                            borderRadius: 1.5,
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </ImageListItem>
+                    ))}
+                </ImageList>
+              )
+            ) : (
+              posts.map((post) => (
+                <PostCard
+                  key={post._id}
+                  post={post}
+                  onPostUpdated={handlePostUpdated}
+                  onPostDeleted={handlePostDeleted}
+                />
+              ))
+            )}
           </Stack>
         )}
 
