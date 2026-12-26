@@ -82,8 +82,8 @@ export default function CreatePostCard({ onPostCreated }) {
       }}
     >
       <CardContent>
-        <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-          Create a Post
+        <Typography variant="h6" fontWeight={700} gutterBottom>
+          Create Post
         </Typography>
 
         <Box component="form" onSubmit={handleSubmit}>
@@ -92,13 +92,15 @@ export default function CreatePostCard({ onPostCreated }) {
             multiline
             minRows={2}
             maxRows={5}
-            placeholder="Share an update, idea, or photo with the community..."
+            variant="standard"
+            placeholder="What's on your mind?"
             value={text}
             onChange={(e) => {
               setText(e.target.value);
               if (error) setError('');
             }}
-            size="small"
+            slotProps={{ htmlInput: { maxLength: 2000 } }}
+            sx={{ mb: 1 }}
           />
 
           {previewUrl && (
@@ -145,29 +147,41 @@ export default function CreatePostCard({ onPostCreated }) {
             alignItems="center"
             sx={{ mt: 1.5 }}
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/gif,image/webp"
-              hidden
-              onChange={handleFileChange}
-            />
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<AddPhotoAlternateIcon />}
-              onClick={() => fileInputRef.current?.click()}
-              disabled={submitting}
-            >
-              {imageFile ? 'Change Photo' : 'Add Photo (max 1 MB)'}
-            </Button>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+                hidden
+                onChange={handleFileChange}
+              />
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<AddPhotoAlternateIcon />}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={submitting}
+              >
+                {imageFile ? 'Change Photo' : 'Add Photo (max 1 MB)'}
+              </Button>
+              <Typography variant="caption" color="text.secondary">
+                {text.length}/2000
+              </Typography>
+            </Stack>
 
             <Button
               type="submit"
-              variant="contained"
+              variant="outlined"
               size="small"
               endIcon={<SendIcon />}
               disabled={submitting}
+              sx={{
+                borderRadius: 999,
+                px: 2.5,
+                color: 'text.primary',
+                borderColor: 'divider',
+                '&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(29, 111, 242, 0.12)' },
+              }}
             >
               {submitting ? 'Posting...' : 'Post'}
             </Button>

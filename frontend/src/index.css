@@ -1,0 +1,49 @@
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heartBurst {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.like-btn-animated {
+  position: relative;
+  overflow: visible;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+}
+
+.like-btn-animated.is-liked .like-heart-icon {
+  animation: heartPop 0.4s ease;
+}
+
+.like-btn-animated.is-liked::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 2px solid #ec4899;
+  pointer-events: none;
+  animation: heartBurst 0.45s ease-out forwards;
+}

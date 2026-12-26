@@ -10,7 +10,7 @@ A full-stack mini social post web application built with **React.js + Material U
 
 ## Project Structure
 - `backend/` — Express REST API, Mongoose models (`User`, `Post`), JWT auth, Multer memory upload
-- `frontend/` (or `frontend-web/` before renaming) — React.js + Material UI (Vite) client
+- `frontend/` — React.js + Material UI (Vite) client
 
 ## Local Setup
 

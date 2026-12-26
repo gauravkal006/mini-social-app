@@ -58,11 +58,11 @@ export default function Navbar() {
               <ForumIcon fontSize="small" />
             </Box>
             <Box>
-              <Typography variant="subtitle1" fontWeight={700} lineHeight={1.1}>
-                TaskPlanet Social
+              <Typography variant="h6" fontWeight={800} lineHeight={1.1}>
+                Social
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Community Feed
+                TaskPlanet Community
               </Typography>
             </Box>
           </Stack>

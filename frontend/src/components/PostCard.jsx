@@ -7,8 +7,14 @@ import {
   Card,
   CardContent,
   Collapse,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   Divider,
   IconButton,
+  List,
+  ListItemButton,
+  ListItemText,
   Stack,
   TextField,
   Typography,
@@ -16,12 +22,21 @@ import {
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
 import SendIcon from '@mui/icons-material/Send';
+import { Link as RouterLink } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 const formatTime = (isoDate) => {
   if (!isoDate) return '';
+  const diffSec = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000);
+  if (diffSec < 60) return 'Just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} minute${diffMin === 1 ? '' : 's'} ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr} hour${diffHr === 1 ? '' : 's'} ago`;
   return new Date(isoDate).toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -30,17 +45,22 @@ const formatTime = (isoDate) => {
   });
 };
 
-export default function PostCard({ post, onPostUpdated }) {
-  const { user } = useAuth();
+export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
+  const { user, updateUser } = useAuth();
   const [showComments, setShowComments] = useState(false);
+  const [likesOpen, setLikesOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [liking, setLiking] = useState(false);
   const [commenting, setCommenting] = useState(false);
+  const [followBusy, setFollowBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
 
   const likes = post.likes || [];
   const comments = post.comments || [];
   const isLiked = Boolean(user && likes.includes(user.username));
+  const isOwnPost = Boolean(user && user.username === post.username);
+  const isFollowing = Boolean(user && (user.following || []).includes(post.username));
 
   const handleLike = async () => {
     if (!user) {
@@ -52,7 +72,6 @@ export default function PostCard({ post, onPostUpdated }) {
     setError('');
     setLiking(true);
 
-    // Optimistic update for instant UI feedback
     const optimisticLikes = isLiked
       ? likes.filter((name) => name !== user.username)
       : [...likes, user.username];
@@ -66,6 +85,28 @@ export default function PostCard({ post, onPostUpdated }) {
       setError(err.response?.data?.message || 'Could not update like');
     } finally {
       setLiking(false);
+    }
+  };
+
+  const handleFollow = async () => {
+    if (!user || isOwnPost || followBusy) return;
+    setFollowBusy(true);
+    try {
+      const { data } = await api.post(`/users/${post.username}/follow`);
+      updateUser({ ...user, following: data.following });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not update follow');
+    } finally {
+      setFollowBusy(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await api.delete(`/posts/${post._id}`);
+      onPostDeleted?.(post._id);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not delete post');
     }
   };
 
@@ -95,6 +136,18 @@ export default function PostCard({ post, onPostUpdated }) {
     }
   };
 
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard?.writeText(
+        `${post.username}: ${post.text || window.location.href}`
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // Clipboard may be unavailable in insecure contexts
+    }
+  };
+
   return (
     <Card
       elevation={0}
@@ -105,18 +158,55 @@ export default function PostCard({ post, onPostUpdated }) {
       }}
     >
       <CardContent sx={{ pb: 1.5 }}>
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
-            {post.username?.[0]?.toUpperCase() || 'U'}
-          </Avatar>
-          <Box>
-            <Typography variant="subtitle2" fontWeight={700}>
-              @{post.username}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {formatTime(post.createdAt)}
-            </Typography>
-          </Box>
+        <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack
+            component={RouterLink}
+            to={`/profile/${post.username}`}
+            direction="row"
+            spacing={1.5}
+            alignItems="center"
+            sx={{ textDecoration: 'none', color: 'inherit' }}
+          >
+            <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40 }}>
+              {post.username?.[0]?.toUpperCase() || 'U'}
+            </Avatar>
+            <Box>
+              <Typography variant="subtitle2" fontWeight={700}>
+                @{post.username}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {formatTime(post.createdAt)}
+              </Typography>
+            </Box>
+          </Stack>
+
+          {isOwnPost ? (
+            <IconButton
+              size="small"
+              onClick={handleDelete}
+              aria-label="Delete post"
+              sx={{ color: 'text.secondary' }}
+            >
+              <DeleteOutlineIcon fontSize="small" />
+            </IconButton>
+          ) : (
+            user && (
+              <Button
+                size="small"
+                variant={isFollowing ? 'outlined' : 'contained'}
+                onClick={handleFollow}
+                disabled={followBusy}
+                sx={{
+                  borderRadius: 999,
+                  px: 2,
+                  textTransform: 'none',
+                  fontWeight: 600,
+                }}
+              >
+                {isFollowing ? 'Following' : 'Follow'}
+              </Button>
+            )
+          )}
         </Stack>
 
         {post.text && (
@@ -148,7 +238,13 @@ export default function PostCard({ post, onPostUpdated }) {
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ display: 'block', mt: 1.25 }}
+            onClick={() => setLikesOpen(true)}
+            sx={{
+              display: 'inline-block',
+              mt: 1.25,
+              cursor: 'pointer',
+              '&:hover': { textDecoration: 'underline' },
+            }}
           >
             Liked by {likes.slice(0, 3).map((u) => `@${u}`).join(', ')}
             {likes.length > 3 ? ` and ${likes.length - 3} more` : ''}
@@ -163,18 +259,24 @@ export default function PostCard({ post, onPostUpdated }) {
 
         <Divider sx={{ my: 1.25 }} />
 
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Button
             size="small"
-            color={isLiked ? 'error' : 'inherit'}
+            color={isLiked ? 'secondary' : 'inherit'}
+            className={`like-btn-animated ${isLiked ? 'is-liked' : ''}`}
             startIcon={
               isLiked ? (
-                <FavoriteIcon fontSize="small" />
+                <FavoriteIcon fontSize="small" className="like-heart-icon" />
               ) : (
-                <FavoriteBorderIcon fontSize="small" />
+                <FavoriteBorderIcon fontSize="small" className="like-heart-icon" />
               )
             }
             onClick={handleLike}
+            sx={{
+              borderRadius: 999,
+              px: 1.5,
+              bgcolor: isLiked ? 'rgba(236, 72, 153, 0.1)' : 'transparent',
+            }}
           >
             {likes.length} {likes.length === 1 ? 'Like' : 'Likes'}
           </Button>
@@ -184,8 +286,19 @@ export default function PostCard({ post, onPostUpdated }) {
             color="inherit"
             startIcon={<ChatBubbleOutlineIcon fontSize="small" />}
             onClick={() => setShowComments((prev) => !prev)}
+            sx={{ borderRadius: 999, px: 1.5 }}
           >
             {comments.length} {comments.length === 1 ? 'Comment' : 'Comments'}
+          </Button>
+
+          <Button
+            size="small"
+            color="inherit"
+            startIcon={<ShareOutlinedIcon fontSize="small" />}
+            onClick={handleShare}
+            sx={{ borderRadius: 999, px: 1.5 }}
+          >
+            {copied ? 'Copied' : 'Share'}
           </Button>
         </Stack>
 
@@ -205,6 +318,7 @@ export default function PostCard({ post, onPostUpdated }) {
                   placeholder="Write a comment..."
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
+                  slotProps={{ htmlInput: { maxLength: 500 } }}
                   disabled={commenting}
                 />
                 <IconButton
@@ -239,7 +353,13 @@ export default function PostCard({ post, onPostUpdated }) {
                       justifyContent="space-between"
                       alignItems="center"
                     >
-                      <Typography variant="caption" fontWeight={700}>
+                      <Typography
+                        component={RouterLink}
+                        to={`/profile/${comment.username}`}
+                        variant="caption"
+                        fontWeight={700}
+                        sx={{ color: 'inherit', textDecoration: 'none' }}
+                      >
                         @{comment.username}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
@@ -256,6 +376,24 @@ export default function PostCard({ post, onPostUpdated }) {
           </Box>
         </Collapse>
       </CardContent>
+
+      <Dialog open={likesOpen} onClose={() => setLikesOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Liked by</DialogTitle>
+        <DialogContent dividers sx={{ p: 0 }}>
+          <List dense>
+            {likes.map((name) => (
+              <ListItemButton
+                key={name}
+                component={RouterLink}
+                to={`/profile/${name}`}
+                onClick={() => setLikesOpen(false)}
+              >
+                <ListItemText primary={`@${name}`} />
+              </ListItemButton>
+            ))}
+          </List>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

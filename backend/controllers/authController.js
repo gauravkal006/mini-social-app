@@ -15,6 +15,10 @@ const publicUser = (user) => ({
   id: user._id,
   username: user.username,
   email: user.email,
+  bio: user.bio || '',
+  isPrivate: Boolean(user.isPrivate),
+  followers: user.followers || [],
+  following: user.following || [],
 });
 
 const signup = async (req, res) => {
