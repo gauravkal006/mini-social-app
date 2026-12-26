@@ -12,8 +12,8 @@ import {
 } from '@mui/material';
 import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
 import CloseIcon from '@mui/icons-material/Close';
-import SendIcon from '@mui/icons-material/Send';
 import api from '../api/client';
+import SparkleButton from './SparkleButton';
 
 const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
 
@@ -170,22 +170,12 @@ export default function CreatePostCard({ onPostCreated, onClose }) {
               </Typography>
             </Stack>
 
-            <Button
+            <SparkleButton
               type="submit"
-              variant="outlined"
-              size="small"
-              endIcon={<SendIcon />}
-              disabled={submitting}
-              sx={{
-                borderRadius: 999,
-                px: 2.5,
-                color: 'text.primary',
-                borderColor: 'divider',
-                '&:hover': { borderColor: 'primary.main', bgcolor: 'rgba(29, 111, 242, 0.12)' },
-              }}
-            >
-              {submitting ? 'Posting...' : 'Post'}
-            </Button>
+              idleLabel="Post"
+              activeLabel="Posting..."
+              active={submitting}
+            />
           </Stack>
         </Box>
       </CardContent>

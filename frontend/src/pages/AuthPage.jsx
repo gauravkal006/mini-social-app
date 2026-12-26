@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Alert,
   Box,
-  Button,
   Card,
   CardContent,
   Container,
@@ -16,6 +15,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import { useNavigate } from 'react-router-dom';
+import SparkleButton from '../components/SparkleButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function AuthPage() {
@@ -171,30 +171,14 @@ export default function AuthPage() {
 
                 {error && <Alert severity="error">{error}</Alert>}
 
-                <Button
+                <SparkleButton
                   type="submit"
-                  variant={isSignupOpen ? 'contained' : 'contained'}
-                  size="large"
                   fullWidth
-                  disabled={submitting}
-                  sx={{
-                    borderRadius: 999,
-                    py: 1.1,
-                    fontWeight: 700,
-                    textTransform: 'none',
-                    bgcolor: isSignupOpen ? '#FFFFFF' : 'primary.main',
-                    color: isSignupOpen ? 'primary.main' : '#FFFFFF',
-                    '&:hover': {
-                      bgcolor: isSignupOpen ? '#F3F4F6' : 'primary.dark',
-                    },
-                  }}
-                >
-                  {submitting
-                    ? 'Please wait...'
-                    : isSignupOpen
-                      ? 'Sign Up'
-                      : 'Sign In'}
-                </Button>
+                  tone={isSignupOpen ? 'light' : 'primary'}
+                  idleLabel={isSignupOpen ? 'Sign Up' : 'Sign In'}
+                  activeLabel={isSignupOpen ? 'Creating...' : 'Signing In...'}
+                  active={submitting}
+                />
               </Stack>
             </Box>
           </Fade>

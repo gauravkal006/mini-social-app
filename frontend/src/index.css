@@ -54,3 +54,86 @@ body,
   pointer-events: none;
   animation: heartBurst 0.45s ease-out forwards;
 }
+
+.sparkle-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #ffffff;
+  background: linear-gradient(135deg, #6c47ff 0%, #ec4899 100%);
+  box-shadow: 0 6px 18px rgba(108, 71, 255, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.sparkle-btn.sparkle-btn--light {
+  color: #6c47ff;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.14);
+}
+
+.sparkle-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(108, 71, 255, 0.36);
+}
+
+.sparkle-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sparkle-btn:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.sparkle-btn-svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  flex-shrink: 0;
+  transition: transform 0.35s ease;
+}
+
+.sparkle-btn:hover:not(:disabled) .sparkle-btn-svg,
+.sparkle-btn.is-active .sparkle-btn-svg {
+  transform: rotate(20deg) scale(1.1);
+}
+
+.sparkle-txt-wrapper {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.sparkle-txt-1,
+.sparkle-txt-2 {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.sparkle-txt-2 {
+  transform: translateY(115%);
+  opacity: 0;
+}
+
+.sparkle-btn.is-active .sparkle-txt-1 {
+  transform: translateY(-115%);
+  opacity: 0;
+}
+
+.sparkle-btn.is-active .sparkle-txt-2 {
+  transform: translateY(0);
+  opacity: 1;
+}
