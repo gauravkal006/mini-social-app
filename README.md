@@ -1,4 +1,4 @@
-# Mini Social Post Application (TaskPlanet-Inspired)
+# Mini Social Post Application
 
 A full-stack mini social post web application built with **React.js + Material UI (Vite)**, **Node.js + Express**, and **MongoDB Atlas** (using only two collections: `users` and `posts`).
 

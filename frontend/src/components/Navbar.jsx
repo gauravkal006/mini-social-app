@@ -62,7 +62,7 @@ export default function Navbar() {
                 Social
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                TaskPlanet Community
+                Community Feed
               </Typography>
             </Box>
           </Stack>
