@@ -15,7 +15,6 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
-import ForumIcon from '@mui/icons-material/Forum';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -90,26 +89,18 @@ export default function AuthPage() {
         <CardContent sx={{ p: 3.5 }}>
           <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
             <Box
-              sx={{
-                width: 34,
-                height: 34,
-                borderRadius: 2,
-                bgcolor: isSignupOpen ? 'rgba(255,255,255,0.2)' : 'primary.main',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ForumIcon fontSize="small" />
-            </Box>
+              component="img"
+              src="/logo-icon.png"
+              alt="Connect Now"
+              sx={{ width: 34, height: 34, borderRadius: 2, display: 'block' }}
+            />
             <Typography variant="subtitle2" fontWeight={700} sx={{ opacity: 0.9 }}>
-              Social
+              Connect Now
             </Typography>
           </Stack>
 
           <Typography variant="h5" fontWeight={800} gutterBottom>
-            {isSignupOpen ? 'Sign up for free' : 'Log in to Social'}
+            {isSignupOpen ? 'Sign up for free' : 'Log in to Connect Now'}
           </Typography>
           <Typography
             variant="body2"

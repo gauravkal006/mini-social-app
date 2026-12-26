@@ -8,7 +8,6 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import ForumIcon from '@mui/icons-material/Forum';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -44,27 +43,11 @@ export default function Navbar() {
             sx={{ textDecoration: 'none', color: 'inherit' }}
           >
             <Box
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: 2,
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ForumIcon fontSize="small" />
-            </Box>
-            <Box>
-              <Typography variant="h6" fontWeight={800} lineHeight={1.1}>
-                Social
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Community Feed
-              </Typography>
-            </Box>
+              component="img"
+              src="/logo-full.png"
+              alt="Connect Now"
+              sx={{ height: 34, width: 'auto', display: 'block' }}
+            />
           </Stack>
 
           {user ? (

@@ -139,7 +139,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
   const handleShare = async () => {
     const shareUrl = `${window.location.origin}/profile/${post.username}`;
     const shareData = {
-      title: `@${post.username} on Social`,
+      title: `@${post.username} on Connect Now`,
       text: post.text || `Check out @${post.username}'s post`,
       url: shareUrl,
     };

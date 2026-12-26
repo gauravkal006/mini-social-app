@@ -235,7 +235,7 @@ export default function FeedPage({ latestCreatedPost }) {
             }}
           >
             <Typography variant="subtitle1" fontWeight={700}>
-              Join the Social Feed
+              Join Connect Now
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1.5 }}>
               Sign up or log in to post, follow creators, like, and comment.
