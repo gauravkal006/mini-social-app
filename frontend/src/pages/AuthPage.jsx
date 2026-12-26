@@ -84,8 +84,20 @@ export default function AuthPage() {
         </Tooltip>
 
         <CardContent sx={{ p: 3.5 }}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
+            <Box
+              component="img"
+              src="/logo-icon.png"
+              alt="Connect Now"
+              sx={{ width: 34, height: 34, borderRadius: 2, display: 'block' }}
+            />
+            <Typography variant="subtitle2" fontWeight={700}>
+              Connect Now
+            </Typography>
+          </Stack>
+
           <Typography variant="h5" fontWeight={800} gutterBottom>
-            {isSignupOpen ? 'Sign up for free' : 'Welcome Back'}
+            {isSignupOpen ? 'Sign up for free' : 'Log in to Connect Now'}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             {isSignupOpen

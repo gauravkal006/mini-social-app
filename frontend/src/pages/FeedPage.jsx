@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import CreatePostCard from '../components/CreatePostCard';
@@ -24,6 +24,8 @@ const PAGE_LIMIT = 5;
 
 export default function FeedPage({ postInputRef, focusTick }) {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const searchInputRef = useRef(null);
   const [posts, setPosts] = useState([]);
   const [page, setPage] = useState(1);
@@ -80,6 +82,13 @@ export default function FeedPage({ postInputRef, focusTick }) {
     }
   }, [focusTick, postInputRef]);
 
+  useEffect(() => {
+    if (location.search.includes('search=1')) {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [location.search]);
+
   const handlePostCreated = (newPost) => {
     setPosts((prev) => [newPost, ...prev]);
   };
@@ -116,8 +125,8 @@ export default function FeedPage({ postInputRef, focusTick }) {
         : basePosts;
 
   return (
-    <Container maxWidth="sm" sx={{ py: 2.5 }}>
-      <Stack spacing={2}>
+    <Container maxWidth="sm" sx={{ py: 2 }}>
+      <Stack spacing={1.75}>
         <Stack direction="row" spacing={1} alignItems="center">
           <TextField
             inputRef={searchInputRef}
@@ -198,8 +207,8 @@ export default function FeedPage({ postInputRef, focusTick }) {
         >
           {[
             { id: 'all', label: 'All Posts' },
-            ...(user ? [{ id: 'following', label: 'Following' }] : []),
-            ...(user ? [{ id: 'mine', label: 'My Posts' }] : []),
+            { id: 'following', label: 'Following' },
+            { id: 'mine', label: 'My Posts' },
             { id: 'liked', label: 'Most Liked' },
             { id: 'commented', label: 'Most Commented' },
           ].map((item) => {
@@ -208,7 +217,13 @@ export default function FeedPage({ postInputRef, focusTick }) {
               <Button
                 key={item.id}
                 size="small"
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  if ((item.id === 'following' || item.id === 'mine') && !user) {
+                    navigate('/auth');
+                    return;
+                  }
+                  setTab(item.id);
+                }}
                 variant="outlined"
                 sx={{
                   borderRadius: 999,

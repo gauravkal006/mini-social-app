@@ -10,8 +10,10 @@ import {
   createTheme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
+import HomeIcon from '@mui/icons-material/Home';
 import PersonIcon from '@mui/icons-material/Person';
-import PublicIcon from '@mui/icons-material/Public';
+import SearchIcon from '@mui/icons-material/Search';
 import {
   BrowserRouter,
   Navigate,
@@ -34,9 +36,9 @@ const buildTheme = (mode) =>
             mode: 'light',
             primary: { main: '#1976ff' },
             secondary: { main: '#ec4899' },
-            background: { default: '#f4f6f8', paper: '#ffffff' },
-            divider: '#e2e8f0',
-            text: { primary: '#0f172a', secondary: '#64748b' },
+            background: { default: '#eef2ff', paper: '#f8fafc' },
+            divider: '#cbd5e1',
+            text: { primary: '#0f172a', secondary: '#475569' },
           }
         : {
             mode: 'dark',
@@ -102,17 +104,14 @@ function AppShell({ mode, onToggleTheme }) {
 
   const isAccount =
     location.pathname === '/auth' || location.pathname.startsWith('/profile');
-  const navValue = isAccount ? 'account' : 'social';
-
-  const handleNavChange = (_, next) => {
-    if (next === 'social') {
-      navigate('/');
-    } else {
-      navigate(user ? `/profile/${user.username}` : '/auth');
-    }
-  };
+  const isSearch = location.pathname === '/' && location.search.includes('search=1');
+  const navValue = isAccount ? 'profile' : isSearch ? 'search' : 'home';
 
   const handleFocusCreatePost = () => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
     if (location.pathname !== '/') {
       navigate('/');
     }
@@ -121,6 +120,18 @@ function AppShell({ mode, onToggleTheme }) {
       postInputRef.current?.focus();
       postInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 60);
+  };
+
+  const handleNavChange = (_, next) => {
+    if (next === 'home') {
+      navigate('/');
+    } else if (next === 'search') {
+      navigate('/?search=1');
+    } else if (next === 'create') {
+      handleFocusCreatePost();
+    } else if (next === 'profile') {
+      navigate(user ? `/profile/${user.username}` : '/auth');
+    }
   };
 
   return (
@@ -179,8 +190,18 @@ function AppShell({ mode, onToggleTheme }) {
           onChange={handleNavChange}
           sx={{ maxWidth: 600, mx: 'auto', bgcolor: 'background.paper' }}
         >
-          <BottomNavigationAction label="Social" value="social" icon={<PublicIcon />} />
-          <BottomNavigationAction label="Account" value="account" icon={<PersonIcon />} />
+          <BottomNavigationAction label="Home" value="home" icon={<HomeIcon />} />
+          <BottomNavigationAction label="Search" value="search" icon={<SearchIcon />} />
+          <BottomNavigationAction
+            label="Create"
+            value="create"
+            icon={<AddBoxOutlinedIcon color="primary" />}
+          />
+          <BottomNavigationAction
+            label={user ? 'Profile' : 'Account'}
+            value="profile"
+            icon={<PersonIcon />}
+          />
         </BottomNavigation>
       </Paper>
     </Box>

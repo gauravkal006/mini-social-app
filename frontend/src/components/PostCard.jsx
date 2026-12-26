@@ -31,6 +31,8 @@ import { Link as RouterLink } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
+const cleanHandle = (name = '') => name.replace(/^@+/, '');
+
 const formatTime = (isoDate) => {
   if (!isoDate) return '';
   const diffSec = Math.floor((Date.now() - new Date(isoDate).getTime()) / 1000);
@@ -170,30 +172,45 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
     <Card
       elevation={0}
       sx={{
+        bgcolor: 'background.paper',
         border: '1px solid',
         borderColor: 'divider',
         borderRadius: 3,
+        boxShadow: (theme) =>
+          theme.palette.mode === 'light'
+            ? '0 2px 10px rgba(15, 23, 42, 0.05)'
+            : '0 4px 16px rgba(0, 0, 0, 0.25)',
       }}
     >
-      <CardContent sx={{ pb: 1.5 }}>
+      <CardContent sx={{ px: 2, pt: 1.5, '&:last-child': { pb: 1 } }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1}>
           <Stack
             component={RouterLink}
             to={`/profile/${post.username}`}
             direction="row"
-            spacing={1.5}
+            spacing={1.25}
             alignItems="center"
             sx={{ textDecoration: 'none', color: 'inherit', minWidth: 0 }}
           >
-            <Avatar sx={{ bgcolor: 'primary.main', width: 40, height: 40, flexShrink: 0 }}>
-              {post.username?.[0]?.toUpperCase() || 'U'}
+            <Avatar
+              sx={{
+                bgcolor: 'primary.main',
+                color: '#fff',
+                width: 36,
+                height: 36,
+                fontSize: 15,
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {cleanHandle(post.username)?.[0]?.toUpperCase() || 'U'}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="subtitle2" fontWeight={700} noWrap>
-                {post.username}
+                {cleanHandle(post.username)}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block" noWrap>
-                @{post.username} · {formatTime(post.createdAt)}
+                @{cleanHandle(post.username)} · {formatTime(post.createdAt)}
               </Typography>
             </Box>
           </Stack>
@@ -241,8 +258,8 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
 
         {post.text && (
           <Typography
-            variant="body1"
-            sx={{ mt: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
+            variant="body2"
+            sx={{ mt: 1, fontSize: '0.95rem', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
           >
             {post.text}
           </Typography>
@@ -252,13 +269,15 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
           <Box
             component="img"
             src={post.imageUrl}
-            alt={`Post by ${post.username}`}
+            alt={`Post by ${cleanHandle(post.username)}`}
             sx={{
-              mt: 1.5,
+              mt: 1,
               width: '100%',
-              maxHeight: 420,
+              maxHeight: 300,
               objectFit: 'cover',
               borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
               display: 'block',
             }}
           />
@@ -271,12 +290,12 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             onClick={() => setLikesOpen(true)}
             sx={{
               display: 'inline-block',
-              mt: 1.25,
+              mt: 0.75,
               cursor: 'pointer',
               '&:hover': { textDecoration: 'underline' },
             }}
           >
-            Liked by {likes.slice(0, 3).map((u) => `@${u}`).join(', ')}
+            Liked by {likes.slice(0, 3).map((u) => `@${cleanHandle(u)}`).join(', ')}
             {likes.length > 3 ? ` and ${likes.length - 3} more` : ''}
           </Typography>
         )}
@@ -287,7 +306,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
           </Alert>
         )}
 
-        <Divider sx={{ my: 1.25 }} />
+        <Divider sx={{ my: 0.75 }} />
 
         <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={0.5}>
           <Button
@@ -327,7 +346,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
             color="inherit"
             startIcon={<ShareOutlinedIcon fontSize="small" />}
             onClick={handleShare}
-            sx={{ borderRadius: 999, px: 1.25, minWidth: 0 }}
+            sx={{ borderRadius: 999, px: 1.25, minWidth: 0, textTransform: 'none' }}
           >
             {copied ? 'Copied' : 'Share'}
           </Button>
@@ -391,7 +410,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
                         fontWeight={700}
                         sx={{ color: 'inherit', textDecoration: 'none' }}
                       >
-                        @{comment.username}
+                        @{cleanHandle(comment.username)}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         {formatTime(comment.createdAt)}
@@ -419,7 +438,7 @@ export default function PostCard({ post, onPostUpdated, onPostDeleted }) {
                 to={`/profile/${name}`}
                 onClick={() => setLikesOpen(false)}
               >
-                <ListItemText primary={`@${name}`} />
+                <ListItemText primary={`@${cleanHandle(name)}`} />
               </ListItemButton>
             ))}
           </List>

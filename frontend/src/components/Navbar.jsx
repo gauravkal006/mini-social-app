@@ -1,12 +1,12 @@
 import {
   AppBar,
   Avatar,
+  Box,
   Button,
   Container,
   IconButton,
   Stack,
   Toolbar,
-  Typography,
 } from '@mui/material';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
@@ -36,15 +36,18 @@ export default function Navbar({ mode = 'dark', onToggleTheme }) {
     >
       <Container maxWidth="sm">
         <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
-          <Typography
+          <Box
             component={RouterLink}
             to="/"
-            variant="h6"
-            fontWeight={800}
-            sx={{ textDecoration: 'none', color: 'inherit' }}
+            sx={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
           >
-            Social
-          </Typography>
+            <Box
+              component="img"
+              src="/logo-full.png"
+              alt="Connect Now"
+              sx={{ height: 34, width: 'auto', display: 'block' }}
+            />
+          </Box>
 
           <Stack direction="row" spacing={0.5} alignItems="center">
             <IconButton
