@@ -3,7 +3,7 @@
 A full-stack, mobile-first social post web application built with **React.js + Material UI (Vite)**, **Node.js + Express**, and **MongoDB Atlas**. Designed with a clean dark/light theme, instant likes and comments, follow/unfollow, and public/private user profiles using strictly **two MongoDB collections** (`users` and `posts`).
 
 ## Live Links
-- **Live Frontend (Vercel):** `https://your-vercel-app.vercel.app` *(replace with your deployed Vercel URL)*
+- **Live Frontend (Vercel):** `https://mini-social-app-ebon.vercel.app/` 
 - **GitHub Repository:** https://github.com/gauravkal006/mini-social-app
 
 ---
